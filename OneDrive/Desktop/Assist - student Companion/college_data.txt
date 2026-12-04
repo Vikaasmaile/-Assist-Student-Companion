@@ -64,3 +64,4 @@ JNTUH hostel 4 sharing room is for first year students.
 JNTUH hostel AC room fees is 20000 extra per year.
 JNTUH hostel non AC room is included in normal fees.
 JNTUH hostel room booking is on first come first serve basis.
+
