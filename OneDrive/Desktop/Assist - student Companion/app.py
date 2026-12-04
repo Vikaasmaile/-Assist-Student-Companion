@@ -1,31 +1,41 @@
 import streamlit as st
-import difflib
+import re
 
 st.set_page_config(page_title="Student Companion", page_icon="🎓")
 st.title("🎓 Student Companion")
-st.write("College gurinchi emaina adugu!")
+st.write("JNTUH gurinchi emaina adugu!")
 
-# college_data.txt chaduvuthundi
+# data chaduvuthundi
 try:
     with open("college_data.txt", "r", encoding="utf-8") as f:
         lines = [l.strip() for l in f if l.strip()]
 except:
     lines = []
 
-# Q|A format lo untayi - Q ki A tho match chesthundi
-qa = []
-for i in range(0, len(lines)-1, 2):
-    qa.append((lines[i], lines[i+1]))
+stop = {"is","the","a","an","in","on","at","to","for","of","and","what","how","much","tell","me","about","entha","emi","ela","gurinchi","ekkada","evaru","when","where","who","fee","fees"}
+
+def words(s):
+    return set(re.findall(r"[a-z0-9]+", s.lower()))
 
 q = st.text_input("Nee question ikkada type cheyyi:")
 
 if st.button("Ask") and q:
-    questions = [x[0] for x in qa]
-    match = difflib.get_close_matches(q, questions, n=1, cutoff=0.3)
-    if match:
-        for que, ans in qa:
-            if que == match[0]:
-                st.success(ans)
-                break
+    qw = words(q) - stop
+    # hostel fee lanti daniki fee ni malli kaluputham
+    if "hostel" in q.lower() or "fee" in q.lower():
+        qw = words(q)
+    
+    best = None
+    best_score = 0
+    for line in lines:
+        lw = words(line)
+        score = len(qw & lw)
+        # hostel fee ki rendu words unte ekkuva score
+        if score > best_score:
+            best_score = score
+            best = line
+    
+    if best and best_score > 0:
+        st.success(best)
     else:
         st.warning("Sorry, dani gurinchi na daggara info ledu. Inko la adugu.")
