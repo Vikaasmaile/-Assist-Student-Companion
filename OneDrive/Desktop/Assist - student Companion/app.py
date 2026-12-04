@@ -1,41 +1,42 @@
 import streamlit as st
 import re
+import os
+import glob
 
 st.set_page_config(page_title="Student Companion", page_icon="🎓")
 st.title("🎓 Student Companion")
-st.write("JNTUH gurinchi emaina adugu!")
+st.write("Ask anything about JNTUH!")
 
-# data chaduvuthundi
-try:
-    with open("college_data.txt", "r", encoding="utf-8") as f:
+lines = []
+found_path = ""
+for path in ["college_data.txt", "./college_data.txt", "../college_data.txt"]:
+    if os.path.exists(path):
+        found_path = path
+        break
+if not found_path:
+    all_files = glob.glob("**/college_data.txt", recursive=True)
+    if all_files:
+        found_path = all_files[0]
+
+if found_path:
+    with open(found_path, "r", encoding="utf-8") as f:
         lines = [l.strip() for l in f if l.strip()]
-except:
-    lines = []
-
-stop = {"is","the","a","an","in","on","at","to","for","of","and","what","how","much","tell","me","about","entha","emi","ela","gurinchi","ekkada","evaru","when","where","who","fee","fees"}
 
 def words(s):
     return set(re.findall(r"[a-z0-9]+", s.lower()))
 
-q = st.text_input("Nee question ikkada type cheyyi:")
+q = st.text_input("Type your question here:")
 
 if st.button("Ask") and q:
-    qw = words(q) - stop
-    # hostel fee lanti daniki fee ni malli kaluputham
-    if "hostel" in q.lower() or "fee" in q.lower():
-        qw = words(q)
-    
+    qw = words(q)
     best = None
     best_score = 0
     for line in lines:
-        lw = words(line)
-        score = len(qw & lw)
-        # hostel fee ki rendu words unte ekkuva score
+        score = len(qw & words(line))
         if score > best_score:
             best_score = score
             best = line
-    
     if best and best_score > 0:
         st.success(best)
     else:
-        st.warning("Sorry, dani gurinchi na daggara info ledu. Inko la adugu.")
+        st.warning("Sorry, I don't have information about that. Please try asking in a different way.")
